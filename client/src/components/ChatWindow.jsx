@@ -9,8 +9,14 @@ export default function ChatWindow({ documents, selectedDocIds, onError }) {
   const readyDocs = documents.filter((d) => d.status === 'ready');
   const hasReadyDocs = readyDocs.length > 0;
 
-  const { messages, isStreaming, sendMessage, stopStreaming, clearMessages } =
-    useStreamChat({ onError });
+  const {
+    messages,
+    loadingHistory,
+    isStreaming,
+    sendMessage,
+    stopStreaming,
+    clearMessages,
+  } = useStreamChat({ onError });
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -63,7 +69,14 @@ export default function ChatWindow({ documents, selectedDocIds, onError }) {
 
       {/* Messages Area */}
       <div className="flex-1 overflow-y-auto px-4 py-6 lg:px-8">
-        {messages.length === 0 ? (
+        {loadingHistory ? (
+          <div className="flex h-full items-center justify-center">
+            <div className="flex items-center gap-2.5 text-sm text-slate-500">
+              <div className="h-5 w-5 animate-spin rounded-full border-2 border-indigo-600 border-t-transparent" />
+              <span>Loading chat history...</span>
+            </div>
+          </div>
+        ) : messages.length === 0 ? (
           <div className="mx-auto flex h-full max-w-lg flex-col items-center justify-center text-center">
             <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600">
               <svg

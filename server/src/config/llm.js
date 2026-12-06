@@ -3,8 +3,8 @@ import OpenAI from 'openai';
 const PROVIDERS = {
   gemini: {
     name: 'gemini',
-    baseURL: 'https://generativelanguage.googleapis.com/v1beta/openai/',
-    chatModel: 'gemini-2.5-flash',
+    baseURL: 'https://generativelanguage.googleapis.com/v1beta/openai',
+    chatModel: 'gemini-flash-lite-latest',
     embeddingModel: 'gemini-embedding-001',
     embeddingDimensions: 1536,
     normalizeEmbeddings: true,
@@ -33,7 +33,11 @@ function resolveProviderName() {
 
 export function getLLMConfig() {
   const provider = resolveProviderName();
-  return PROVIDERS[provider];
+  const base = PROVIDERS[provider];
+  return {
+    ...base,
+    chatModel: process.env.LLM_CHAT_MODEL?.trim() || base.chatModel,
+  };
 }
 
 let clientInstance = null;

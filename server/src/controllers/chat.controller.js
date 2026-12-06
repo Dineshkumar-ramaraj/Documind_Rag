@@ -1,13 +1,29 @@
 import mongoose from 'mongoose';
+import ChatMessage from '../models/ChatMessage.js';
 import { AppError, asyncHandler } from '../middleware/errorHandler.js';
 import { streamRagAnswer } from '../services/rag.service.js';
 
 const MAX_QUESTION_LENGTH = 2000;
+const HISTORY_LIMIT = 100;
 
 function sendSseEvent(res, event, data) {
   if (res.writableEnded) return;
   res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
 }
+
+export const getChatHistory = asyncHandler(async (req, res) => {
+  const messages = await ChatMessage.find({ owner: req.user._id })
+    .sort({ createdAt: 1 })
+    .limit(HISTORY_LIMIT)
+    .lean();
+
+  res.status(200).json({ messages });
+});
+
+export const clearChatHistory = asyncHandler(async (req, res) => {
+  await ChatMessage.deleteMany({ owner: req.user._id });
+  res.status(200).json({ message: 'Chat history cleared.' });
+});
 
 export const askQuestion = asyncHandler(async (req, res) => {
   const { question, docIds } = req.body || {};
@@ -47,7 +63,7 @@ export const askQuestion = asyncHandler(async (req, res) => {
   });
 
   try {
-    await streamRagAnswer({
+    const result = await streamRagAnswer({
       question: trimmedQuestion,
       ownerId: req.user._id,
       docIds: docIds || [],
@@ -62,6 +78,25 @@ export const askQuestion = asyncHandler(async (req, res) => {
         }
       },
     });
+
+    const userTimestamp = new Date();
+    const assistantTimestamp = new Date(userTimestamp.getTime() + 1);
+    await ChatMessage.insertMany([
+      {
+        owner: req.user._id,
+        role: 'user',
+        content: trimmedQuestion,
+        sources: [],
+        createdAt: userTimestamp,
+      },
+      {
+        owner: req.user._id,
+        role: 'assistant',
+        content: result.answer,
+        sources: result.sources,
+        createdAt: assistantTimestamp,
+      },
+    ]);
 
     if (!clientClosed) {
       sendSseEvent(res, 'done', { done: true });

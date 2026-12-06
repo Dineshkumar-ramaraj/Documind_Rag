@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { API_URL, TOKEN_STORAGE_KEY, USER_STORAGE_KEY } from '../api/client';
+import apiClient, {
+  API_URL,
+  getApiErrorMessage,
+  TOKEN_STORAGE_KEY,
+  USER_STORAGE_KEY,
+} from '../api/client';
 
 /**
  * Parse a single SSE event block into { event, data }.
@@ -30,14 +35,43 @@ function parseSseBlock(block) {
 
 export function useStreamChat({ onError } = {}) {
   const [messages, setMessages] = useState([]);
+  const [loadingHistory, setLoadingHistory] = useState(true);
   const [isStreaming, setIsStreaming] = useState(false);
   const abortControllerRef = useRef(null);
 
   useEffect(() => {
+    let active = true;
+
+    async function fetchHistory() {
+      setLoadingHistory(true);
+      try {
+        const { data } = await apiClient.get('/chat/history');
+        if (active && Array.isArray(data?.messages)) {
+          setMessages(
+            data.messages.map((msg) => ({
+              id: msg._id,
+              role: msg.role,
+              content: msg.content,
+              sources: msg.sources || [],
+              streaming: false,
+            }))
+          );
+        }
+      } catch (err) {
+        if (active) {
+          onError?.(getApiErrorMessage(err, 'Failed to load chat history.'));
+        }
+      } finally {
+        if (active) setLoadingHistory(false);
+      }
+    }
+
+    fetchHistory();
     return () => {
+      active = false;
       abortControllerRef.current?.abort();
     };
-  }, []);
+  }, [onError]);
 
   const stopStreaming = useCallback(() => {
     abortControllerRef.current?.abort();
@@ -48,10 +82,15 @@ export function useStreamChat({ onError } = {}) {
     );
   }, []);
 
-  const clearMessages = useCallback(() => {
+  const clearMessages = useCallback(async () => {
     stopStreaming();
-    setMessages([]);
-  }, [stopStreaming]);
+    try {
+      await apiClient.delete('/chat/history');
+      setMessages([]);
+    } catch (err) {
+      onError?.(getApiErrorMessage(err, 'Failed to clear chat history.'));
+    }
+  }, [stopStreaming, onError]);
 
   const sendMessage = useCallback(
     async ({ question, docIds = [] }) => {
@@ -125,7 +164,6 @@ export function useStreamChat({ onError } = {}) {
 
           buffer += decoder.decode(value, { stream: true });
 
-          // Process complete SSE frames separated by blank lines
           const frames = buffer.split(/\r?\n\r?\n/);
           buffer = frames.pop() || '';
 
@@ -189,6 +227,7 @@ export function useStreamChat({ onError } = {}) {
 
   return {
     messages,
+    loadingHistory,
     isStreaming,
     sendMessage,
     stopStreaming,
