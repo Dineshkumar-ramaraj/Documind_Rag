@@ -2,7 +2,7 @@
 
 DocuMind is a full-stack Retrieval-Augmented Generation (RAG) web application where users upload PDF documents and ask questions answered strictly from their uploaded documents, complete with inline `[1]`, `[2]` citations and page-level source cards.
 
-All document parsing, chunking, vector retrieval, and prompt orchestration are implemented directly without LangChain, with provider-specific OpenAI calls isolated inside `server/src/config/llm.js` and `server/src/services/embedding.service.js`.
+All document parsing, chunking, vector retrieval, and prompt orchestration are implemented directly without LangChain, with provider-specific LLM/embedding calls isolated inside `server/src/config/llm.js` and `server/src/services/embedding.service.js` (supporting both **Google Gemini free tier** and **OpenAI** out of the box, both using `1536`-dimensional vectors).
 
 ---
 
@@ -27,7 +27,7 @@ flowchart LR
     subgraph Ingestion Pipeline
         API --> P[parser.service.js\nPer-page pdf-parse]
         P --> C[chunker.service.js\n500-tok / 50-tok overlap]
-        C --> E[embedding.service.js\ntext-embedding-3-small]
+        C --> E["embedding.service.js (1536 dims)"]
         E --> DB[(MongoDB Atlas\nDocument & Chunk)]
     end
 
@@ -36,7 +36,7 @@ flowchart LR
         QE --> R[retriever.service.js\n$vectorSearch + owner filter]
         R --> DB
         R --> RAG[rag.service.js\nBuild Prompt & Stream]
-        RAG --> LLM[OpenAI gpt-4o-mini]
+        RAG --> LLM["Gemini 2.5 Flash / GPT-4o-mini"]
     end
 ```
 
@@ -111,7 +111,7 @@ documind-rag/
 
 ## MongoDB Atlas Vector Search Index
 
-Create a Vector Search index named **`chunk_vector_index`** on the **`chunks`** collection in MongoDB Atlas (`1536` dimensions matching OpenAI `text-embedding-3-small`):
+Create a Vector Search index named **`chunk_vector_index`** on the **`chunks`** collection in MongoDB Atlas (`1536` dimensions — matches both `gemini-embedding-001` with `dimensions=1536` and OpenAI `text-embedding-3-small`):
 
 ```json
 {
@@ -144,7 +144,8 @@ Create a Vector Search index named **`chunk_vector_index`** on the **`chunks`** 
 | --- | --- | --- |
 | `PORT` | Express server port | `5000` |
 | `MONGO_URI` | MongoDB Atlas connection string | `mongodb+srv://user:pass@cluster.mongodb.net/documind` |
-| `LLM_API_KEY` | OpenAI API key | `sk-...` |
+| `LLM_API_KEY` | Google Gemini API key (`AIza...`, free at Google AI Studio) or OpenAI key (`sk-...`) | `AIzaSy...` |
+| `LLM_PROVIDER` *(optional)* | `gemini` or `openai` (auto-detected from `LLM_API_KEY` if omitted) | `gemini` |
 | `JWT_SECRET` | Secret used to sign 7-day JWTs | `long-random-secret` |
 | `CLIENT_URL` | Allowed frontend origin(s), comma-separated | `http://localhost:5173` |
 | `MIN_SIMILARITY_SCORE` *(optional)* | Minimum vector similarity threshold (`0.5` default) | `0.5` |

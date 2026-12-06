@@ -1,0 +1,74 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R 4 0 R] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 5 0 R /Resources << /Font << /F1 7 0 R >> >> >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 6 0 R /Resources << /Font << /F1 7 0 R >> >> >>
+endobj
+5 0 obj
+<< /Length 665 >>
+stream
+BT
+/F1 12 Tf
+50 750 Td
+16 TL
+(DocuMind Platform Overview and User Guide) Tj
+T* () Tj
+T* (1. Document Overview) Tj
+T* (This document provides an overview of the DocuMind Retrieval-Augmented) Tj
+T* (Generation platform. DocuMind allows teams to upload PDF files,) Tj
+T* (index text per page using vector embeddings, and ask grounded questions) Tj
+T* (with inline page citations.) Tj
+T* () Tj
+T* (2. System Architecture Summary) Tj
+T* (Uploaded PDFs are parsed page by page, split into 500-token chunks with) Tj
+T* (50-token overlap, and stored in MongoDB Atlas alongside 1536-dimensional) Tj
+T* (OpenAI embeddings. Retrieval filters strictly by document owner.) Tj
+ET
+endstream
+endobj
+6 0 obj
+<< /Length 697 >>
+stream
+BT
+/F1 12 Tf
+50 750 Td
+16 TL
+(3. Key Requirements and Usage Policies) Tj
+T* (All uploaded files must meet the following requirements:) Tj
+T* (- Files must be valid, unencrypted PDF documents under 10 MB.) Tj
+T* (- Scanned image-only PDFs without extractable text are rejected.) Tj
+T* (- Users may only query or delete documents that they own.) Tj
+T* (- API rate limits enforce 100 general requests per 15 minutes.) Tj
+T* () Tj
+T* (4. Support and Contact Information) Tj
+T* (For technical assistance, billing questions, or security reports,) Tj
+T* (please contact our support team at support@documind.example.com) Tj
+T* (or open a ticket in the internal Support Portal Monday through Friday.) Tj
+ET
+endstream
+endobj
+7 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000121 00000 n 
+0000000247 00000 n 
+0000000373 00000 n 
+0000001089 00000 n 
+0000001837 00000 n 
+trailer
+<< /Size 8 /Root 1 0 R >>
+startxref
+1907
+%%EOF

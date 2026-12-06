@@ -1,28 +1,69 @@
 import OpenAI from 'openai';
 
-export const LLM_CONFIG = {
-  chatModel: 'gpt-4o-mini',
-  embeddingModel: 'text-embedding-3-small',
-  embeddingDimensions: 1536,
+const PROVIDERS = {
+  gemini: {
+    name: 'gemini',
+    baseURL: 'https://generativelanguage.googleapis.com/v1beta/openai/',
+    chatModel: 'gemini-2.5-flash',
+    embeddingModel: 'gemini-embedding-001',
+    embeddingDimensions: 1536,
+    normalizeEmbeddings: true,
+  },
+  openai: {
+    name: 'openai',
+    baseURL: undefined,
+    chatModel: 'gpt-4o-mini',
+    embeddingModel: 'text-embedding-3-small',
+    embeddingDimensions: 1536,
+    normalizeEmbeddings: false,
+  },
 };
 
+function resolveProviderName() {
+  const explicit = process.env.LLM_PROVIDER?.trim().toLowerCase();
+  if (explicit && PROVIDERS[explicit]) {
+    return explicit;
+  }
+  const key = process.env.LLM_API_KEY?.trim() || '';
+  if (key.startsWith('sk-')) {
+    return 'openai';
+  }
+  return 'gemini';
+}
+
+export function getLLMConfig() {
+  const provider = resolveProviderName();
+  return PROVIDERS[provider];
+}
+
 let clientInstance = null;
+let clientCacheKey = null;
 
 export function getLLMClient() {
-  if (!clientInstance) {
-    const apiKey = process.env.LLM_API_KEY;
-    if (!apiKey) {
-      throw new Error('LLM_API_KEY is not defined in environment variables.');
-    }
-    clientInstance = new OpenAI({ apiKey });
+  const apiKey = process.env.LLM_API_KEY?.trim();
+  if (!apiKey) {
+    throw new Error('LLM_API_KEY is not defined in environment variables.');
+  }
+
+  const config = getLLMConfig();
+  const cacheKey = `${config.name}:${apiKey.slice(0, 8)}`;
+
+  if (!clientInstance || clientCacheKey !== cacheKey) {
+    clientInstance = new OpenAI({
+      apiKey,
+      ...(config.baseURL ? { baseURL: config.baseURL } : {}),
+    });
+    clientCacheKey = cacheKey;
   }
   return clientInstance;
 }
 
 export async function streamChatCompletion({ systemPrompt, userPrompt, onToken }) {
   const client = getLLMClient();
+  const config = getLLMConfig();
+
   const stream = await client.chat.completions.create({
-    model: LLM_CONFIG.chatModel,
+    model: config.chatModel,
     temperature: 0.2,
     stream: true,
     messages: [
@@ -46,8 +87,10 @@ export async function streamChatCompletion({ systemPrompt, userPrompt, onToken }
 
 export async function generateChatCompletion({ systemPrompt, userPrompt }) {
   const client = getLLMClient();
+  const config = getLLMConfig();
+
   const response = await client.chat.completions.create({
-    model: LLM_CONFIG.chatModel,
+    model: config.chatModel,
     temperature: 0.2,
     messages: [
       { role: 'system', content: systemPrompt },
