@@ -7,9 +7,57 @@ const VECTOR_INDEX_NAME = 'chunk_vector_index';
 const DEFAULT_TOP_K = 5;
 const DEFAULT_NUM_CANDIDATES = 100;
 const DEFAULT_MIN_SCORE = 0.5;
+const LOCAL_SEARCH_UNSUPPORTED_CODES = new Set([31082, 40324]);
+
+let loggedFallbackWarning = false;
+
+function cosineSimilarity(a, b) {
+  if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) {
+    return 0;
+  }
+  let dot = 0;
+  let normA = 0;
+  let normB = 0;
+  for (let i = 0; i < a.length; i += 1) {
+    dot += a[i] * b[i];
+    normA += a[i] * a[i];
+    normB += b[i] * b[i];
+  }
+  const denom = Math.sqrt(normA) * Math.sqrt(normB);
+  return denom ? dot / denom : 0;
+}
+
+async function localCosineFallback({ filter, queryVector, topK, minScore }) {
+  if (!loggedFallbackWarning) {
+    loggedFallbackWarning = true;
+    console.warn(
+      '[Retriever] Atlas $vectorSearch is unavailable on this MongoDB instance; using local cosine similarity fallback.'
+    );
+  }
+
+  const candidates = await Chunk.find(filter)
+    .populate({ path: 'docId', select: 'fileName' })
+    .lean();
+
+  return candidates
+    .filter((c) => c.docId && c.docId.fileName)
+    .map((c) => ({
+      _id: c._id,
+      docId: c.docId._id,
+      text: c.text,
+      page: c.page,
+      chunkIndex: c.chunkIndex,
+      score: cosineSimilarity(queryVector, c.embedding),
+      fileName: c.docId.fileName,
+    }))
+    .filter((item) => item.score >= minScore)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, topK);
+}
 
 /**
- * Retrieve top-k semantically similar chunks for a user using MongoDB Atlas $vectorSearch.
+ * Retrieve top-k semantically similar chunks for a user using MongoDB Atlas $vectorSearch,
+ * falling back to in-process cosine similarity only when running against local non-Atlas mongod.
  */
 export async function retrieveChunks({
   queryVector,
@@ -82,6 +130,15 @@ export async function retrieveChunks({
     },
   ];
 
-  const results = await Chunk.aggregate(pipeline);
-  return results;
+  try {
+    return await Chunk.aggregate(pipeline);
+  } catch (err) {
+    if (
+      LOCAL_SEARCH_UNSUPPORTED_CODES.has(err.code) ||
+      err.codeName === 'SearchNotEnabled'
+    ) {
+      return localCosineFallback({ filter, queryVector, topK, minScore });
+    }
+    throw err;
+  }
 }

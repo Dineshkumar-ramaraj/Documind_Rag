@@ -1,0 +1,113 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R 4 0 R 5 0 R] /Count 3 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 6 0 R /Resources << /Font << /F1 9 0 R >> >> >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 7 0 R /Resources << /Font << /F1 9 0 R >> >> >>
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 8 0 R /Resources << /Font << /F1 9 0 R >> >> >>
+endobj
+6 0 obj
+<< /Length 1207 >>
+stream
+BT
+/F1 11 Tf
+50 750 Td
+15 TL
+(ACME CORPORATION - EMPLOYEE HANDBOOK & COMPANY POLICY \(2026\)) Tj
+T* () Tj
+T* (Section 1: Hybrid Work and Core Hours Policy) Tj
+T* (1.1 Standard Workweek: Full-time employees work 40 hours per week, Monday) Tj
+T* (through Friday. Core collaboration hours are 10:00 AM to 3:00 PM EST.) Tj
+T* (1.2 Hybrid Schedule: Eligible employees may work remotely up to 3 days per) Tj
+T* (week, with Tuesdays and Thursdays designated as mandatory in-office days.) Tj
+T* (1.3 Extended Remote Work: Working remotely from another city or country for) Tj
+T* (more than 2 consecutive weeks requires written approval from both the) Tj
+T* (employee's direct manager and People Operations at least 15 business days ahead.) Tj
+T* () Tj
+T* (Section 2: Home Office Equipment Stipend) Tj
+T* (2.1 Stipend Amount: Full-time employees receive a $1,000 home office setup) Tj
+T* (stipend upon completing their 30-day onboarding period. This stipend renews) Tj
+T* (once every 3 years for eligible monitors, ergonomic chairs, or keyboards.) Tj
+T* (2.2 Ownership: Equipment purchased under the stipend remains company property) Tj
+T* (if an employee leaves Acme Corporation within 12 months of purchase.) Tj
+ET
+endstream
+endobj
+7 0 obj
+<< /Length 947 >>
+stream
+BT
+/F1 11 Tf
+50 750 Td
+15 TL
+(Section 3: Paid Time Off \(PTO\), Sick Leave, and Holidays) Tj
+T* (3.1 Annual PTO Allowance: Full-time employees accrue 20 days of Paid Time) Tj
+T* (Off per calendar year \(1.67 days accrued per month\).) Tj
+T* (3.2 Carryover Limit: Up to 5 unused PTO days may carry over into the next) Tj
+T* (calendar year. Unused days above 5 expire on December 31 unless prohibited) Tj
+T* (by local law.) Tj
+T* (3.3 Advance Notice: PTO requests of 1 to 4 days require at least 3 business) Tj
+T* (days notice. Requests of 5 or more consecutive days require 2 weeks advance) Tj
+T* (manager approval.) Tj
+T* (3.4 Sick and Bereavement Leave: Employees receive 10 paid sick days per year) Tj
+T* (and up to 5 paid days of bereavement leave for immediate family members.) Tj
+T* (3.5 Company Holidays: Acme observes 11 paid public holidays annually, plus) Tj
+T* (a company-wide winter shutdown from December 26 through December 31.) Tj
+ET
+endstream
+endobj
+8 0 obj
+<< /Length 1086 >>
+stream
+BT
+/F1 11 Tf
+50 750 Td
+15 TL
+(Section 4: Information Security & Data Protection) Tj
+T* (4.1 Authentication: Multi-factor authentication \(MFA\) is mandatory for all) Tj
+T* (corporate email, cloud dashboards, and VPN accounts.) Tj
+T* (4.2 Device Locking: Company laptops must automatically lock after 5 minutes) Tj
+T* (of inactivity. Storing customer data on personal USB drives is strictly prohibited.) Tj
+T* (4.3 Incident Reporting: Any suspected phishing attack, lost device, or data) Tj
+T* (exposure must be reported within 2 hours to security@acme-corp.example.com.) Tj
+T* () Tj
+T* (Section 5: Travel & Expense Reimbursement) Tj
+T* (5.1 Meal Cap: During approved business travel, meals are reimbursed up to) Tj
+T* ($75 per day \(excluding alcohol\).) Tj
+T* (5.2 Submission Deadline: Itemized receipts must be submitted in the expense) Tj
+T* (portal within 14 calendar days after travel ends.) Tj
+T* () Tj
+T* (Section 6: HR & Policy Inquiries) Tj
+T* (Questions regarding benefits, leave balances, or workplace accommodations) Tj
+T* (should be sent to hr@acme-corp.example.com.) Tj
+ET
+endstream
+endobj
+9 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+xref
+0 10
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000127 00000 n 
+0000000253 00000 n 
+0000000379 00000 n 
+0000000505 00000 n 
+0000001764 00000 n 
+0000002762 00000 n 
+0000003900 00000 n 
+trailer
+<< /Size 10 /Root 1 0 R >>
+startxref
+3970
+%%EOF
