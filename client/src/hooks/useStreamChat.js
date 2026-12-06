@@ -38,6 +38,11 @@ export function useStreamChat({ onError } = {}) {
   const [loadingHistory, setLoadingHistory] = useState(true);
   const [isStreaming, setIsStreaming] = useState(false);
   const abortControllerRef = useRef(null);
+  const onErrorRef = useRef(onError);
+
+  useEffect(() => {
+    onErrorRef.current = onError;
+  }, [onError]);
 
   useEffect(() => {
     let active = true;
@@ -59,7 +64,7 @@ export function useStreamChat({ onError } = {}) {
         }
       } catch (err) {
         if (active) {
-          onError?.(getApiErrorMessage(err, 'Failed to load chat history.'));
+          onErrorRef.current?.(getApiErrorMessage(err, 'Failed to load chat history.'));
         }
       } finally {
         if (active) setLoadingHistory(false);
@@ -71,7 +76,7 @@ export function useStreamChat({ onError } = {}) {
       active = false;
       abortControllerRef.current?.abort();
     };
-  }, [onError]);
+  }, []);
 
   const stopStreaming = useCallback(() => {
     abortControllerRef.current?.abort();
@@ -88,9 +93,9 @@ export function useStreamChat({ onError } = {}) {
       await apiClient.delete('/chat/history');
       setMessages([]);
     } catch (err) {
-      onError?.(getApiErrorMessage(err, 'Failed to clear chat history.'));
+      onErrorRef.current?.(getApiErrorMessage(err, 'Failed to clear chat history.'));
     }
-  }, [stopStreaming, onError]);
+  }, [stopStreaming]);
 
   const sendMessage = useCallback(
     async ({ question, docIds = [] }) => {
@@ -208,7 +213,7 @@ export function useStreamChat({ onError } = {}) {
           return;
         }
         const message = err?.message || 'Failed to get response.';
-        onError?.(message);
+        onErrorRef.current?.(message);
         updateAssistant((msg) => ({
           ...msg,
           content: msg.content || `Error: ${message}`,
@@ -222,7 +227,7 @@ export function useStreamChat({ onError } = {}) {
         setIsStreaming(false);
       }
     },
-    [isStreaming, onError]
+    [isStreaming]
   );
 
   return {
