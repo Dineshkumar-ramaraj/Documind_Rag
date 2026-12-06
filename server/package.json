@@ -1,0 +1,25 @@
+{
+  "name": "documind-server",
+  "version": "1.0.0",
+  "description": "DocuMind RAG backend API",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "eval": "node eval/run-eval.js"
+  },
+  "dependencies": {
+    "bcrypt": "^5.1.1",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.9.5",
+    "multer": "^2.5.0",
+    "openai": "^4.82.0",
+    "pdf-parse": "^1.1.1"
+  }
+}
