@@ -1,0 +1,17 @@
+[
+  {
+    "question": "What is the main topic or purpose described in the document?",
+    "expectedAnswerContains": ["document", "overview"],
+    "docFileName": "sample.pdf"
+  },
+  {
+    "question": "What are the key requirements or policies mentioned?",
+    "expectedAnswerContains": ["requirements"],
+    "docFileName": "sample.pdf"
+  },
+  {
+    "question": "What contact email or support channel is listed?",
+    "expectedAnswerContains": ["support"],
+    "docFileName": "sample.pdf"
+  }
+]
