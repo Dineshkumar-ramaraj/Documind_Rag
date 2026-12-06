@@ -18,6 +18,8 @@ export default function Dashboard() {
     setToast({ message, type, id: Date.now() });
   }, []);
 
+  const handleError = useCallback((msg) => showToast(msg, 'error'), [showToast]);
+
   useEffect(() => {
     if (!toast) return;
     const timer = setTimeout(() => setToast(null), 4500);
@@ -142,7 +144,7 @@ export default function Dashboard() {
             </h2>
             <UploadBox
               onUploaded={handleUploaded}
-              onError={(msg) => showToast(msg, 'error')}
+              onError={handleError}
             />
           </div>
 
@@ -177,7 +179,7 @@ export default function Dashboard() {
           <ChatWindow
             documents={documents}
             selectedDocIds={selectedDocIds}
-            onError={(msg) => showToast(msg, 'error')}
+            onError={handleError}
           />
         </main>
       </div>
