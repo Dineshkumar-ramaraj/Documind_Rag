@@ -37,9 +37,13 @@ export async function parsePdfByPage(buffer) {
 
   const pages = [];
   let data;
+  // Copy into an isolated Uint8Array (byteOffset === 0, exact ArrayBuffer length)
+  // because pdf-parse's bundled pdf.js reads `bytes.buffer` without `byteOffset`,
+  // which pulls unrelated bytes from Node's shared 8 KB Buffer pool on small/sliced buffers.
+  const pdfBytes = new Uint8Array(buffer);
 
   try {
-    data = await pdfParse(buffer, {
+    data = await pdfParse(pdfBytes, {
       pagerender: async (pageData) => {
         const pageText = await renderPageText(pageData);
         const pageNumber = pageData.pageNumber || pages.length + 1;
@@ -47,7 +51,21 @@ export async function parsePdfByPage(buffer) {
         return pageText;
       },
     });
-  } catch {
+  } catch (err) {
+    console.error('[PDF Parse Error]', {
+      name: err?.name,
+      message: err?.message,
+      details: err?.details,
+      byteLength: buffer.byteLength,
+      byteOffset: buffer.byteOffset,
+      headerHex: buffer.subarray(0, 8).toString('hex'),
+    });
+    if (err?.name === 'PasswordException') {
+      throw new AppError(
+        'This PDF is password-protected or encrypted. Please upload an unencrypted PDF document.',
+        400
+      );
+    }
     throw new AppError(
       'Unable to read PDF. Ensure the file is a valid, unencrypted PDF document.',
       400
